@@ -161,12 +161,20 @@ public class SpeakUtil
         speakObj.postMessage(ChatCodes.CHAT_NOTIFICATION, new Object[] { msg });
 
         // if this is a user message; add it to the heard history of all users that can "hear" it
-        if (!(msg instanceof UserMessage umsg)) {
-            return;
+        if (msg instanceof UserMessage umsg) {
+            noteListeners(speakObj, umsg);
+        }
+    }
 
-        } else if (speakObj instanceof SpeakObject sobj) {
+    /**
+     * Adds the message to the heard history of all users that can "hear" it on the speak object.
+     * {@link #sendMessage} does this; call it directly when delivering a message some other way.
+     */
+    public static void noteListeners (DObject speakObj, UserMessage msg)
+    {
+        if (speakObj instanceof SpeakObject sobj) {
             _messageMapper.omgr = (RootDObjectManager)speakObj.getManager();
-            _messageMapper.message = umsg;
+            _messageMapper.message = msg;
             sobj.applyToListeners(_messageMapper);
             _messageMapper.omgr = null;
             _messageMapper.message = null;
