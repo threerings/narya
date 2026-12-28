@@ -712,6 +712,7 @@ public class BlockingCommunicator extends Communicator
             openChannel(host);
             _channel.configureBlocking(true);
             _channel.socket().setKeepAlive(true);
+            _channel.socket().setTcpNoDelay(true);
 
             // our messages are framed (preceded by their length), so we use these helper streams
             // to manage the framing

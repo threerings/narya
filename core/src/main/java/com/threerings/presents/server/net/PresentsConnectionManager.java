@@ -357,6 +357,7 @@ public class PresentsConnectionManager extends ConnectionManager
         // have the non-blocking connect process started
         SocketChannel sockchan = SocketChannel.open();
         sockchan.configureBlocking(false);
+        sockchan.socket().setTcpNoDelay(true);
         conn.init(this, sockchan, System.currentTimeMillis());
         _connectq.append(Tuple.newTuple(conn, new InetSocketAddress(hostname, port)));
     }
