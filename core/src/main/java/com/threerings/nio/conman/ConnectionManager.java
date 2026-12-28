@@ -116,6 +116,7 @@ public abstract class ConnectionManager extends LoopingThread
     public void transferAcceptedSocket (SocketChannel channel)
     {
         _acceptedq.append(channel);
+        _selector.wakeup();
     }
 
     /**
@@ -210,6 +211,7 @@ public abstract class ConnectionManager extends LoopingThread
             // create a new authing connection object to manage the authentication of this client
             // connection and register it with our selection set
             channel.configureBlocking(false);
+            channel.socket().setTcpNoDelay(true);
             conn.init(this, channel, System.currentTimeMillis());
             conn.selkey = register(channel, SelectionKey.OP_READ, conn);
             synchronized (this) {

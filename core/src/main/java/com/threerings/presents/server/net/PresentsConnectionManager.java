@@ -288,6 +288,7 @@ public class PresentsConnectionManager extends ConnectionManager
 
             // and slap both on the queue
             _outq.append(Tuple.<Connection, byte[]>newTuple(conn, data));
+            _selector.wakeup(); // don't let it wait for the next incoming event
 
         } catch (Exception e) {
             log.warning("Failure flattening message", "conn", conn, "msg", msg, e);
@@ -321,6 +322,7 @@ public class PresentsConnectionManager extends ConnectionManager
 
         // slap it on the queue
         _dataq.append(Tuple.newTuple(conn, data));
+        _selector.wakeup(); // don't let it wait for the next incoming event
 
         return true;
     }
@@ -357,8 +359,10 @@ public class PresentsConnectionManager extends ConnectionManager
         // have the non-blocking connect process started
         SocketChannel sockchan = SocketChannel.open();
         sockchan.configureBlocking(false);
+        sockchan.socket().setTcpNoDelay(true);
         conn.init(this, sockchan, System.currentTimeMillis());
         _connectq.append(Tuple.newTuple(conn, new InetSocketAddress(hostname, port)));
+        _selector.wakeup();
     }
 
     /**
@@ -462,6 +466,7 @@ public class PresentsConnectionManager extends ConnectionManager
         author.authenticateConnection(_authInvoker, conn, new ResultListener<AuthingConnection>() {
             public void requestCompleted (AuthingConnection conn) {
                 _authq.append(conn);
+                _selector.wakeup();
             }
             public void requestFailed (Exception cause) {
                 // this never happens
