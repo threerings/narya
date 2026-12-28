@@ -116,6 +116,7 @@ public abstract class ConnectionManager extends LoopingThread
     public void transferAcceptedSocket (SocketChannel channel)
     {
         _acceptedq.append(channel);
+        _selector.wakeup();
     }
 
     /**
